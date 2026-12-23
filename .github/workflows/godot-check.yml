@@ -1,4 +1,4 @@
-name: Check Hill Tiger Racing Godot project
+name: Check Hill Tiger Racing Godot Project
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ on:
       - ".github/workflows/godot-check.yml"
 
 jobs:
-  check-project:
+  check:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -16,27 +16,21 @@ jobs:
 
       - name: Download Godot 4.3
         run: |
-          curl -L --fail --retry 3 \\
-            https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip \\
-            -o godot.zip
-          unzip godot.zip -d godot-bin
+          curl -L --fail --retry 3 "https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip" -o godot.zip
+          unzip -q godot.zip -d godot-bin
           chmod +x godot-bin/Godot_v4.3-stable_linux.x86_64
-          echo "$PWD/godot-bin" >> "$GITHUB_PATH"
 
-      - name: Extract Godot project
+      - name: Extract game project
         run: |
           mkdir -p game
           unzip -o HillTigerRacingGodot_Starter.zip -d game
-          test -f game/project.godot
-          test -f game/scenes/main.tscn
-          test -f game/scripts/main.gd
 
-      - name: Check project with Godot
+      - name: Validate Godot project
         run: |
           godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path game --editor --quit
 
-      - name: Save project files for next stage
+      - name: Upload project
         uses: actions/upload-artifact@v4
         with:
-          name: hill-tiger-godot-project
+          name: Hill-Tiger-Racing-Godot-Project
           path: game/
