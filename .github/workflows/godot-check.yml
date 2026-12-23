@@ -1,0 +1,35 @@
+name: Check Hill Tiger Racing Godot project
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "HillTigerRacingGodot_Starter.zip"
+      - ".github/workflows/godot-check.yml"
+
+jobs:
+  check-project:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Godot project
+        run: |
+          mkdir -p game
+          unzip -o HillTigerRacingGodot_Starter.zip -d game
+          test -f game/project.godot
+          test -f game/scenes/main.tscn
+          test -f game/scripts/main.gd
+
+      - name: Check project with Godot
+        run: |
+          godot --headless --path game --editor --quit
+
+      - name: Save project files for next stage
+        uses: actions/upload-artifact@v4
+        with:
+          name: hill-tiger-godot-project
+          path: game/
