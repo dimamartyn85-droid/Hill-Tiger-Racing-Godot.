@@ -10,11 +10,18 @@ on:
 jobs:
   check-project:
     runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.3.0
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Download Godot 4.3
+        run: |
+          curl -L --fail --retry 3 \\
+            https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip \\
+            -o godot.zip
+          unzip godot.zip -d godot-bin
+          chmod +x godot-bin/Godot_v4.3-stable_linux.x86_64
+          echo "$PWD/godot-bin" >> "$GITHUB_PATH"
 
       - name: Extract Godot project
         run: |
@@ -26,7 +33,7 @@ jobs:
 
       - name: Check project with Godot
         run: |
-          godot --headless --path game --editor --quit
+          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path game --editor --quit
 
       - name: Save project files for next stage
         uses: actions/upload-artifact@v4
